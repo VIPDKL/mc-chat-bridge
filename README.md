@@ -6,6 +6,8 @@ An Android, on-device chat reader for Minecraft Bedrock / NetEase mobile. It cap
 
 **中文文档：** [使用说明](docs/使用说明.md) · [API 接口说明](docs/API接口说明.md)
 
+**下载：** [v1.2.0 Release](https://github.com/VIPDKL/mc-chat-bridge/releases/tag/v1.2.0) — 已签名 APK 与 `SHA256SUMS.txt`。仓库只保留源码，不提交构建产物和签名 keystore。
+
 ## Why
 
 Minecraft mobile chat is drawn as pixels, not as accessible text. Existing tools usually need root, a PC-side capture card, or manual screenshots. This project keeps everything on the phone:
