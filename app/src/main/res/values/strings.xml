@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MC 聊天桥</string>
+    <string name="acc_label">MC 聊天桥 · 无障碍辅助</string>
+    <string name="acc_desc">仅用于读取《我的世界》游戏内的聊天文字，作为截屏识别的辅助手段。不会读取其它应用内容。</string>
+</resources>

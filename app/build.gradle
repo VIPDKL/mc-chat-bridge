@@ -1,0 +1,95 @@
+plugins {
+    id 'com.android.application'
+}
+
+def envOrProp = { String key, String fallback ->
+    System.getenv(key) ?: (project.hasProperty(key) ? project.property(key) : fallback)
+}
+
+def releaseKeystorePath = envOrProp('MCBRIDGE_KEYSTORE', 'keystore.jks')
+def releaseStorePassword = envOrProp('MCBRIDGE_STOREPASS', '')
+def releaseKeyAlias = envOrProp('MCBRIDGE_KEY_ALIAS', 'mcbridge')
+def releaseKeyPassword = envOrProp('MCBRIDGE_KEYPASS', releaseStorePassword)
+def releaseKeystoreFile = rootProject.file(releaseKeystorePath)
+def releaseSigningReady = releaseKeystoreFile.exists() && releaseStorePassword && releaseKeyPassword
+
+android {
+    namespace 'com.mc.chatbridge'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.mc.chatbridge"
+        minSdk 29
+        targetSdk 36
+        versionCode 3
+        versionName "1.2.0"
+    }
+
+    if (releaseSigningReady) {
+        signingConfigs {
+            release {
+                storeFile releaseKeystoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+        }
+        unitTests.all { ut ->
+            def robolectricDir = System.getenv('ROBOLECTRIC_OFFLINE_DIR')
+            if (robolectricDir) {
+                ut.systemProperty 'robolectric.offline', 'true'
+                ut.systemProperty 'robolectric.dependency.dir', robolectricDir
+            }
+            ut.maxHeapSize = '2g'
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt',
+                         'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/AL2.0', 'META-INF/LGPL2.1']
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    implementation 'dev.rikka.shizuku:api:12.1.0'
+    implementation 'dev.rikka.shizuku:provider:12.1.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
